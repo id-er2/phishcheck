@@ -49,6 +49,42 @@ Outlook - "View message source" / message headers in properties.
 Exit codes: 0 = low indicators, 1 = suspicious, 2 = high risk or a usage
 error, so the tool is easy to wire into scripts.
 
+## Requirements
+
+Python 3, standard library only. No network access, no install step.
+
+## Sample output
+
+A look-alike domain:
+
+    $ python3 phishcheck.py --url 'https://paypa1-secure.example/login'
+    phishcheck 1.0.0 - offline phishing indicator check
+
+    URL: https://paypa1-secure.example/login
+      host: paypa1-secure.example  (registrable: paypa1-secure.example)
+
+    Findings:
+      [40 pts] The name 'paypal' appears in the domain 'paypa1-secure.example', but the actual domain is 'paypa1-secure.example', which is not a known paypal domain. The spelling substitutes look-alike characters (for example a digit for a letter).
+
+    Score: 40/100 -> SUSPICIOUS
+
+The same tool on pasted headers:
+
+    $ python3 phishcheck.py --headers suspicious-headers.txt
+    phishcheck 1.0.0 - offline phishing indicator check
+
+    Headers: From security@paypa1-secure.example  Subject: 'Your account is locked'
+
+    Findings:
+      [25 pts] DMARC failed: the From domain is not authenticated by SPF or DKIM alignment.
+      [15 pts] SPF softfail: the sending server is probably not authorized for the envelope sender's domain.
+      [15 pts] The From domain 'paypa1-secure.example' differs from the Return-Path domain 'mailer.example.net'. Bounces go somewhere other than where the message claims to be from.
+      [15 pts] Replies go to 'example.org' instead of the From domain 'paypa1-secure.example'. Answers are steered to a different address than the one shown.
+
+    note: The message passed through 1 recorded Received hop(s).
+
+    Score: 70/100 -> HIGH RISK
+
 ## Honest limits
 
 - **Heuristic, not a verdict.** A low score is not proof a link is safe -
